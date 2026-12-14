@@ -89,6 +89,7 @@ export function Selection({ view: v, inventory, update, select, review }: Panels
     s = sectors[id],
     chosen = v.seat
   const seats = (inventory[id][v.row - 1] ?? []).filter((x) => x.block === v.block)
+  const changeSeat = () => update({ ...v, inside: false })
   if (v.inside && chosen)
     return (
       <footer className="dock details">
@@ -111,7 +112,15 @@ export function Selection({ view: v, inventory, update, select, review }: Panels
           </div>
         </div>
         <div className="buttons">
-          <button onClick={() => update({ ...v, inside: false })}>
+          <button
+            onClick={changeSeat}
+            onPointerUp={(event) => {
+              // After a canvas drag, Chromium can suppress the click for this touch.
+              if (event.pointerType !== 'touch' || !event.isPrimary) return
+              const target = document.elementFromPoint(event.clientX, event.clientY)
+              if (event.currentTarget.contains(target)) changeSeat()
+            }}
+          >
             <ArrowLeft size={17} /> Cambiar asiento
           </button>
           <button className="primary" disabled={!chosen.available} onClick={review}>
