@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Box,
@@ -41,6 +41,11 @@ import { rankEntrances, type SeatRoute } from './navigation/route'
 import './experience.css'
 
 export default function App() {
+  useLayoutEffect(() => {
+    // The initial fragment can resolve before React has mounted its destination.
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   return (
     <main>
       <Stadium />

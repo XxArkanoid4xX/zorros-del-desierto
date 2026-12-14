@@ -111,6 +111,19 @@ async function run() {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   })
   try {
+    for (const id of ['guia', 'presentacion']) {
+      const page = await browser.newPage({ viewport: screens[0].viewport, reducedMotion: 'reduce' })
+      try {
+        await page.goto(new URL('#' + id, url).href)
+        await page.waitForFunction((id) => {
+          const top = document.getElementById(id)?.getBoundingClientRect().top
+          return top !== undefined && top >= -3 && top < innerHeight * 0.6
+        }, id)
+      } finally {
+        await page.close()
+      }
+    }
+    console.log('Enlaces directos a la guía y al video verificados.')
     for (const screen of screens) await check(browser, screen)
   } finally {
     await browser.close()
