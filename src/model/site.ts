@@ -4,16 +4,16 @@ import { hash } from '../data/inventory'
 import type { Point } from './layout'
 
 const perimeter: [number, number][] = [
-  [-56, -56],
-  [-44, -73],
-  [32, -82],
-  [61, -68],
-  [65, 51],
-  [61, 65],
-  [35, 77],
-  [-42, 81],
-  [-59, 63],
-  [-64, -32],
+  [-69, -78],
+  [-68, -89],
+  [-54, -93],
+  [55, -93],
+  [70, -89],
+  [72, 70],
+  [70, 90],
+  [54, 94],
+  [-56, 94],
+  [-70, 89],
 ]
 const concrete = ['#b89879', '#b18e6f', '#bd9d7a', '#a58972', '#b89b83']
 const point = ([x, z]: [number, number], y: number): Point => [x, y, z]
@@ -68,7 +68,7 @@ export function site() {
     for (let j = 0; j < 5; j++)
       details.box([x + z * 7 + (j - 2) * 2.05, 1.2, z * 75.64], 1.55, 0.72, 0.1, '#433b33', -z * 0.14)
   }
-  for (const x of [-57.3, 61.1])
+  for (const x of [-56.1, 60.3])
     for (let j = 0; j < 11; j++) {
       const z = (j - 5) * 10.5
       details.box([x, 0.067, z], 2.32, 0.24, 4.25, '#b18a65')

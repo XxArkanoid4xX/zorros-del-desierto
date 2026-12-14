@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { hash, sectorIds, sectors, type Sector } from '../data/inventory'
-import { Batch, label, texture } from './geometry'
+import { Batch, label } from './geometry'
+import { fixtureGroups } from './floodlights'
+import { gateHalfT, gateT } from '../navigation/entrances'
 import { at, backOfStand, floor, location, type Point } from './layout'
 
 const cladding = ['#925435', '#a96441', '#ad704d', '#74452f', '#824c34', '#b27148', '#9e5737', '#a86b50']
@@ -77,8 +79,9 @@ export function shell() {
   const group = new T.Group(),
     masonry = new Batch(),
     skins = new Batch(),
-    lighting = new Batch()
-  const bays: { part: T.Mesh; dir: T.Vector3 }[] = []
+    fixtureSteel = new Batch(),
+    lenses = new Batch()
+  const bays: { part: ReturnType<Batch['mesh']>; dir: T.Vector3 }[] = []
   for (const [sectorIndex, id] of sectorIds.entries()) {
     const s = sectors[id],
       r = backOfStand(id) + 3.8
@@ -114,9 +117,27 @@ export function shell() {
         masonry.beam(left, [left[0], 2.6, left[2]], 0.065, '#7a6f63')
       }
       const base = s.side ? upper - 1.5 : upper - 2.3
-      claddingBay(skins, a(0.11, base), b(0.11, base), a(-0.7, top), b(-0.7, top), sectorIndex * 18 + n)
-      skins.beam(a(-0.72, top), b(-0.72, top), 0.123, '#c88c62')
-      skins.beam(a(0.1, base), b(0.1, base), 0.11, '#5c3829')
+      const gate = gateT(id),
+        half = gateHalfT(id)
+      const spans = [
+        [t, Math.min(u, gate - half)],
+        [Math.max(t, gate + half), u],
+      ]
+      for (const [lo, hi] of spans) {
+        if (hi <= lo) continue
+        const left = (inset: number, y: number) => at(id, lo, r - inset, y)
+        const right = (inset: number, y: number) => at(id, hi, r - inset, y)
+        claddingBay(
+          skins,
+          left(0.11, base),
+          right(0.11, base),
+          left(-0.7, top),
+          right(-0.7, top),
+          sectorIndex * 18 + n,
+        )
+        skins.beam(left(-0.72, top), right(-0.72, top), 0.123, '#c88c62')
+        skins.beam(left(0.1, base), right(0.1, base), 0.11, '#5c3829')
+      }
       if (s.side) {
         const part = canopy(id, n, nBays, r, top)
         group.add(part)
@@ -134,26 +155,31 @@ export function shell() {
         '#583c2d',
       ),
     )
-    // Eight pairs along both roof edges. Projector positions are estimated from imagery.
-    if (s.side)
-      for (let j = 0; j < 8; j++) {
-        const t = (j + 0.5) / 8
-        const base = at(id, t, r - 10.5, top - 2)
-        const upper = at(id, t, r - 12.25, top + 3.4)
-        lighting.beam(base, upper, 0.098, '#665546')
-        for (let k = 0; k < 3; k++) {
-          const pos: Point = [upper[0], upper[1] - k * 0.46, upper[2]]
-          lighting.box(pos, 1.22, 0.36, 0.19, '#3d352c', angle)
-          lighting.box(
-            [pos[0] - s.sign * 0.13, pos[1] + 0.02, pos[2]],
-            1.02,
-            0.25,
-            0.085,
-            '#fff3cf',
-            angle,
-          )
-        }
+    // Access bridge passes through a narrow opening in the skin.
+    for (const edge of [-1, 1]) {
+      const t = gateT(id) + edge * gateHalfT(id)
+      masonry.beam(at(id, t, r + 0.45, upper - 0.3), at(id, t, r + 0.65, top), 0.085, steel)
+    }
+  }
+
+  for (const { sector, t, roof, head, top } of fixtureGroups) {
+    const { angle } = location(sector, t, roof, 0)
+    const { sign } = sectors[sector]
+    for (const offset of [-0.83, 0.83]) {
+      const x = head[0],
+        z = head[2] + offset
+      fixtureSteel.beam([x + sign * 0.95, top - 0.55, z], [x, head[1] + 0.26, z], 0.105, '#655142', 6)
+      fixtureSteel.beam(
+        [x + sign * 1.8, top - 0.9, z],
+        [x + sign * 0.41, top + 0.92, z],
+        0.06,
+        '#725a49',
+      )
+      for (let row = 0; row < 3; row++) {
+        fixtureSteel.box([x, head[1] - row * 0.49, z], 0.78, 0.37, 0.22, '#382f29', angle)
+        lenses.box([x - sign * 0.14, head[1] - row * 0.49, z], 0.68, 0.26, 0.055, '#fff1ce', angle)
       }
+    }
   }
 
   // The uninterrupted southwest/northeast returns enclose access courts, with the corners free of seating.
@@ -182,24 +208,9 @@ export function shell() {
   masonry.beam([-47.9, 11.17, -18], [-47.9, 11.17, 18], 0.11, '#d89155')
   group.add(label('CASETAS DE TRANSMISIÓN', 29, 0.56, [-48.12, 11.2, 0], Math.PI / 2, '#372821'))
 
-  // A single graphic shared by the label planes keeps letterforms crisp at different distances.
-  const scoreboard = new T.Mesh(
-    new T.PlaneGeometry(8.4, 3.4),
-    new T.MeshBasicMaterial({
-      map: texture(512, 210, (c) => {
-        c.fillStyle = '#292522'
-        c.fillRect(0, 0, 512, 210)
-        c.textAlign = 'center'
-        c.fillStyle = '#ec9d54'
-        c.font = 'bold 29px Arial'
-        c.fillText('CALAMA', 256, 49)
-        c.fillStyle = '#fff3ea'
-        c.font = 'bold 99px Arial'
-        c.fillText('0   –   0', 256, 158)
-      }),
-    }),
-  )
-  scoreboard.position.set(23, 11.7, -73)
-  group.add(scoreboard, masonry.mesh(), skins.mesh(), lighting.mesh())
-  return { group, bays }
+  const structure = [masonry.mesh(), skins.mesh(), fixtureSteel.mesh()]
+  for (const mesh of structure) mesh.castShadow = mesh.receiveShadow = true
+  const lampLenses = lenses.mesh(false)
+  group.add(...structure, lampLenses)
+  return { group, bays, structure, lenses: lampLenses }
 }

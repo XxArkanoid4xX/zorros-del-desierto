@@ -102,7 +102,8 @@ export function Selection({ view: v, inventory, update, select, review }: Panels
             </strong>
           </div>
           <span className="status">
-            <Check size={15} /> Seleccionado
+            {chosen.available && <Check size={15} />}{' '}
+            {chosen.available ? 'Seleccionado' : 'No disponible'}
           </span>
           <div className="price">
             <small>Precio referencial</small>
@@ -113,7 +114,7 @@ export function Selection({ view: v, inventory, update, select, review }: Panels
           <button onClick={() => update({ ...v, inside: false })}>
             <ArrowLeft size={17} /> Cambiar asiento
           </button>
-          <button className="primary" onClick={review}>
+          <button className="primary" disabled={!chosen.available} onClick={review}>
             Continuar <ArrowRight size={18} />
           </button>
         </div>
@@ -126,7 +127,7 @@ export function Selection({ view: v, inventory, update, select, review }: Panels
         <select
           aria-label={label}
           value={v[field]}
-          onChange={(e) => update({ ...v, [field]: +e.target.value })}
+          onChange={(e) => update({ ...v, focused: false, [field]: +e.target.value })}
         >
           {Array.from({ length: count }, (_, i) => (
             <option value={i + 1} key={i}>

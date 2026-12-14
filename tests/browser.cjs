@@ -185,6 +185,80 @@ async function run() {
           await action(button('Volver al estadio'))
         }
       }
+      await action(button('Encuentra tu asiento'))
+      const finder = page.getByRole('complementary', { name: 'Encuentra tu asiento' })
+      const code = finder.getByLabel('O ingresa el código de la localidad')
+      const locate = finder.getByRole('button', { name: 'Localizar asiento' })
+      await code.fill('P-99-999')
+      await action(locate)
+      await finder.getByRole('alert').waitFor()
+      await code.fill('P-2-')
+      assert.ok(await finder.locator('datalist').last().locator('option').count())
+      await code.fill('Pacífico fila 02 asiento 001')
+      await action(locate)
+      await finder.getByText(/P-2-1/).waitFor()
+      await page.getByText('Ubicación de tu asiento', { exact: true }).waitFor()
+      if (!mobile) await page.screenshot({ path: path.join(results, 'zorros-butaca-localizada.png') })
+      const located = await screenshot(canvas)
+      await action(finder.getByRole('button', { name: 'Ver desde mi asiento' }))
+      await page.getByText('Vista desde tu asiento', { exact: true }).waitFor()
+      assert.notEqual(await screenshot(canvas), located)
+
+      await action(finder.getByRole('button', { name: 'Consultar exposición solar' }))
+      await page.getByLabel('Fecha', { exact: true }).fill('2026-12-21')
+      const clock = page.getByLabel('Hora', { exact: true })
+      await clock.fill('08:30')
+      await page.locator('.exposure-result').waitFor()
+      const morning = await screenshot(canvas)
+      await clock.fill('14:00')
+      assert.notEqual(await screenshot(canvas), morning)
+      assert.match(await page.locator('.exposure-card').innerText(), /Asiento 1\b/)
+      if (!mobile) await page.screenshot({ path: path.join(results, 'zorros-luz-natural.png') })
+      await clock.fill('23:10')
+      await action(button('Luz artificial'))
+      assert.match(await page.locator('.exposure-card').innerText(), /82%/)
+      const night = await screenshot(canvas)
+      if (!mobile) await page.screenshot({ path: path.join(results, 'zorros-luz-nocturna.png') })
+      const mode = page.getByLabel('Modo de luminarias')
+      await mode.selectOption('off')
+      assert.match(await page.locator('.exposure-card').innerText(), /0%/)
+      assert.notEqual(await screenshot(canvas), night)
+      await mode.selectOption('on')
+      const intensity = page.getByRole('slider', { name: 'Intensidad artificial' })
+      await intensity.press('Home')
+      await intensity.press('ArrowRight')
+      assert.match(await page.locator('.exposure-card').innerText(), /1%/)
+      await mode.selectOption('auto')
+      await action(button('Luz natural'))
+      await clock.fill('14:00')
+
+      await action(button('Encuentra tu asiento'))
+      await finder.getByText(/P-2-1/).waitFor()
+      await action(finder.getByRole('button', { name: 'Cómo llegar a mi asiento' }))
+      await page.locator('.navigation-results').waitFor()
+      const entrance = page.getByLabel('Punto de partida')
+      assert.equal(await entrance.inputValue(), 'pacifico')
+      assert.match(await page.locator('.route-steps').innerText(), /Escaleras/)
+      if (!mobile) {
+        const plotted = await screenshot(canvas)
+        await page.screenshot({ path: path.join(results, 'zorros-ruta.png') })
+        await action(button('Cancelar'))
+        assert.notEqual(await screenshot(canvas), plotted)
+        await action(button('Trazar recorrido'))
+      }
+      await entrance.selectOption('norte')
+      assert.match(await page.locator('.route-steps').innerText(), /Desde Ingreso Galería Norte/)
+      await action(page.locator('.route-steps button').first())
+      await page.locator('.stage[data-following="true"]').waitFor()
+      await action(button('Siguiente'))
+      await action(button('Ver recorrido completo'))
+      await page.getByText('Buscar sin escaleras', { exact: true }).click()
+      await page.getByRole('heading', { name: 'Ruta sin escaleras no disponible' }).waitFor()
+      await action(button('Volver a explorar'))
+      await page
+        .locator('.details')
+        .getByText(/Fila 2 · Asiento 1/)
+        .waitFor()
       for (const expected of [/\/marca\.svg$/, /\.js$/, /\.css$/, /\.woff2$/]) {
         assert.ok(
           [...assets].some((asset) => expected.test(asset)),
@@ -198,11 +272,29 @@ async function run() {
           touch: mobile,
           readyMs,
           checks:
-            'WebGL, assets, orbit, zoom, aerial, roof, 4 sectors, seat perspectives and prices, confirmation, return, console',
+            'WebGL, resources, camera, four sectors, seat search and perspective, lighting, routes, confirmation and console',
           assets: [...assets],
         }),
       )
       await ctx.close()
+    }
+    const tablet = await browser.newPage({ viewport: { width: 768, height: 1024 }, hasTouch: true })
+    try {
+      assert.equal((await tablet.goto(url)).status(), 200)
+      await tablet.locator('.loading').waitFor({ state: 'hidden' })
+      await tablet.getByRole('button', { name: 'Encuentra tu asiento', exact: true }).tap()
+      const panel = tablet.getByRole('complementary', { name: 'Encuentra tu asiento' })
+      await panel.getByRole('combobox', { name: 'Sector', exact: true }).selectOption('andes')
+      await panel.getByLabel('Fila', { exact: true }).fill('3')
+      await panel.getByLabel('Asiento', { exact: true }).fill('15')
+      await panel.getByRole('button', { name: 'Localizar asiento' }).tap()
+      await panel.getByText(/A-3-15/).waitFor()
+      assert.ok((await tablet.locator('canvas').boundingBox()).height >= 400)
+      assert.equal(await tablet.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await tablet.screenshot({ path: path.join(results, 'zorros-tablet.png') })
+      console.log('768 x 1024: buscador y visor comprobados.')
+    } finally {
+      await tablet.close()
     }
   } finally {
     await browser.close()

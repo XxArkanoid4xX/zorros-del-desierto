@@ -12,6 +12,20 @@ Explorador del Estadio Municipal Zorros del Desierto de Calama, Región de Antof
 - Vista desde la butaca, giro desde una posición fija, cambio de localidad y confirmación simulada. El regreso conserva la selección durante la sesión.
 - Controles con mouse, teclado, arrastre táctil y zoom con dos dedos.
 
+## Encuentra tu asiento
+
+Busca por tribuna, fila y número, o usa el código de una localidad como `P-2-1`. También se pueden escribir los nombres históricos de las tribunas. El buscador consulta las 12.102 localidades simuladas y utiliza sus coordenadas para centrar y resaltar la butaca. Desde la ficha puedes ver el campo desde esa posición, consultar su exposición solar o abrir el recorrido. La navegación conserva la localidad seleccionada.
+
+### Iluminación de Calama
+
+El simulador utiliza SunCalc con coordenadas de referencia de 22,46028° S y 68,92056° O. Temporal convierte la fecha y hora en `America/Santiago` y aplica los cambios de horario. El extremo norte de la cancha está orientado unos 11,5° al oeste del norte verdadero según la imagen satelital. La luz direccional de Three.js proyecta sombras de tribunas, cubiertas, estructuras y marcador. Cinco rayos alrededor de los ojos estiman exposición directa, parcial o sombra para la butaca seleccionada. Se trata de un índice visual en cielo despejado.
+
+La fotografía nocturna de 2026 muestra cuatro conjuntos dobles de focos en cada tribuna larga. El modelo representa ocho grupos de luz y dos de ellos proyectan sombras artificiales. La elevación solar activa el encendido gradual en modo automático. También hay control manual y ajuste de intensidad. Las potencias, ubicaciones y estados son parámetros de simulación visual. [Fotografía nocturna de 2026](https://www.antofagasta.tv/categoria/calama/copa-sudamericana-municipalidad-calama-exige-informe-apagon-estadio-zorros-desierto) · [Vista satelital de Esri](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-68.9223,-22.4616,-68.9191,-22.4589&bboxSR=4326&imageSR=4326&size=1000,900&format=jpg&f=image)
+
+### Cómo llegar a mi asiento
+
+Dijkstra calcula un recorrido desde uno de cuatro puntos exteriores de aproximación. Cada alternativa utiliza el paso exterior hacia el ingreso modelado de la tribuna, la escalera, el pasillo superior, la escalera de las gradas y la fila. Se muestran el recorrido completo y cada tramo. Las ubicaciones de puertas, las escaleras exteriores y las conexiones interiores son estimadas. La red modelada carece de un camino continuo sin peldaños. La habilitación real de accesos depende del evento y de sus instrucciones. [Distribución de ingresos publicada para un partido de 2026](https://www.enlalinea.cl/cobreloa-informa-accesos-y-apertura-de-puertas-del-estadio-para-duelo-ante-santiago-wanderers/)
+
 ## Sectores
 
 | Sector | Denominación | Localidades simuladas |
@@ -30,6 +44,9 @@ El total y los subtotales reproducen la memoria anual de Cobreloa S.A.D.P. de 20
 - La planta satelital del recinto construido permite reconocer cubiertas sobre ambos costados largos, galerías abiertas, fachadas en diagonal en esquinas opuestas y un campo de fútbol sin pista. La memoria de diseño del IND respalda la cancha de 105 × 68 m, las casetas y el tratamiento cobrizo del conjunto. [Vista aérea de Esri](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-68.9223,-22.4616,-68.9191,-22.4589&bboxSR=4326&imageSR=4326&size=1000,900&format=jpg&f=image) · [Memoria del proyecto publicada en ArchDaily](https://www.archdaily.com/es/02-231321/en-construccion-noticias-se-aprueba-por-completo-el-diseno-del-nuevo-estadio-de-calama)
 - Las fotografías del interior muestran butacas naranjas, claras y oscuras, pasillos escalonados y proyectores sobre soportes delgados. En el exterior se observan pilares expuestos, paños cobrizos y patios de ingreso con desniveles. Se estudiaron también las fotos de la cabina de transmisión y el acceso de Pacífico. [Galería de Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Estadio_Zorros_del_Desierto) · [Fotografía interior de 2017](https://commons.wikimedia.org/wiki/File:Estadiozorrosdeldesierto2017-01.jpg) · [Galería de StadiumDB](https://stadiumdb.com/stadiums/chi/estadio_zorros_del_desierto)
 
+- Una foto aérea publicada en enero de 2026 muestra el tablero sobre el cierre de Galería Sur, cerca de su centro. La licitación adjudicada por el IND describe aproximadamente 28 m² de pantalla. Se modeló un frente de 7 × 4 m color marrón rojizo, con marco, gabinete, dos soportes y arriostres. La forma del bastidor, su cota y el estado de operación quedan pendientes de verificación. El frente queda en reposo y admite contenido configurable desde el modelo. [Foto aérea de 2026](https://www.soychile.cl/Calama/Deportes/2026/01/14/936359/municipio-estadio-calama.html) · [Licitación del IND](https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?qs=jgryWu4+Fm6Vscxaj28FLQ%3D%3D)
+- Se ajustó la separación de las butacas y su soporte, se reinterpretaron las figuras naranjas de las galerías, y se mantuvieron las dos cubiertas laterales, las esquinas abiertas al nivel de las gradas y la cancha de fútbol sin pista. [Panorama desde Pacífico](https://commons.wikimedia.org/wiki/File:PanoramaEstadioZorrosdelDesierto2025.jpg)
+
 La forma y pendiente de gradas, numeración, pasillos, alturas, apoyos, proyectores, casetas y terreno se estimaron mediante observación. La coordenada del ojo se sitúa 1,21 m por encima del peldaño. Las fotos y los planos se usaron como referencia de modelado. Los recursos cargados por el sitio se sirven junto con la aplicación o se generan en el navegador.
 
 ## Tecnologías y arquitectura
@@ -40,6 +57,8 @@ React, TypeScript, Three.js y Vite. El visor carga su módulo 3D bajo demanda. L
 | --- | --- |
 | `src/data` | Catálogo histórico y proveedor de inventario. La capacidad del generador puede configurarse y `Ticketing` admite otro proveedor. |
 | `src/model` | Campo, graderías, fachadas, cubierta, perímetro, asientos y coordenadas. |
+| `src/solar` | Reloj de Calama, cálculo solar y exposición por rayos. |
+| `src/navigation` | Ingresos, red de tránsito modelada, Dijkstra y representación del recorrido. |
 | `src/view` | Cámara orbital y de butaca, gestos, resolución de clics y ciclo de renderizado. |
 | `src/ui` | Selección accesible, precios, ayuda y confirmación. |
 | `tests` | Pruebas de datos y cámara. El recorrido en navegador se puede ejecutar localmente o contra producción. |
@@ -59,7 +78,7 @@ npm run build
 
 Vercel usa Node.js 24, preset Vite, `npm ci`, `npm run build` y la salida estática `dist`. La aplicación funciona sin variables de entorno.
 
-Para el recorrido automatizado, ejecuta `npx playwright install chromium --only-shell`. Sirve la compilación con `npm run preview -- --port 4176` y ejecuta `npm run test:browser` en otra terminal. También puedes pasar una URL como argumento a ese último comando. La prueba abre Chromium aislado, compara vistas y verifica la interacción con mouse y con pantalla táctil emulada.
+Para el recorrido automatizado, ejecuta `npx playwright install chromium --only-shell`. Sirve la compilación con `npm run preview -- --port 4176` y ejecuta `npm run test:browser` en otra terminal. También puedes pasar una URL como argumento a ese último comando. La prueba abre Chromium aislado, compara vistas y verifica la interacción con mouse y con pantalla táctil emulada. Cubre el flujo de selección y confirmación, el buscador, las rutas, los estados de luz y la adaptación en escritorio, móvil y tablet.
 
 ## Límites
 

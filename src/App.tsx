@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Box,
@@ -23,7 +23,21 @@ import './style.css'
 import { demo, sectorIds, sectors, type Inventory, type Seat, type Sector } from './data/inventory'
 import { initial, type View } from './view/camera'
 import { Modal, Sectors, Selection, accent } from './ui/Panels'
+import { SeatFinder } from './ui/SeatFinder'
 import type { Engine } from './view/engine'
+import {
+  initialLighting,
+  LightPanel,
+  markerData,
+  RoutePanel,
+  Sidebar,
+  Tools,
+  type Panel,
+} from './ui/Experience'
+import { calculateSun, fixtureLevel, type SunReading } from './solar/position'
+import type { Exposure } from './solar/exposure'
+import { rankEntrances, type SeatRoute } from './navigation/route'
+import './experience.css'
 
 export default function App() {
   const stage = useRef<HTMLDivElement>(null),
@@ -31,9 +45,18 @@ export default function App() {
   const [inventory, setInventory] = useState<Inventory>()
   const [view, setView] = useState<View>(initial)
   const [failed, setFailed] = useState(false)
+  const [ready, setReady] = useState(false)
   const [full, setFull] = useState(false)
   const [modal, setModal] = useState<'help' | 'review' | 'done'>()
   const [err, setErr] = useState('')
+  const [panel, setPanel] = useState<Panel>()
+  const [entry, setEntry] = useState<Sector>('sur')
+  const [autoRoute, setAutoRoute] = useState(false)
+  const [lighting, setLighting] = useState(initialLighting)
+  const [exposure, setExposure] = useState<{ seatId: string; sun: SunReading; result: Exposure }>()
+  const sun = useMemo(() => calculateSun(lighting.clock), [lighting.clock])
+  const power = fixtureLevel(lighting.mode, sun.altitude, lighting.threshold, lighting.intensity)
+  const navigating = panel === 'route'
   const choose = useCallback(
     (id: Sector) =>
       setView((v) => {
@@ -45,6 +68,7 @@ export default function App() {
           block: saved?.block ?? Math.ceil(s.blocks / 2),
           row: saved?.row ?? Math.floor(s.rows * 0.42),
           inside: false,
+          focused: false,
         }
       }),
     [],
@@ -57,16 +81,35 @@ export default function App() {
         row: seat.row,
         block: seat.block,
         inside: true,
+        focused: false,
         seat,
       }))
   }, [])
-  const back = useCallback(() => setView((v) => ({ ...v, sector: undefined, inside: false })), [])
+  const back = useCallback(
+    () => setView((v) => ({ ...v, sector: undefined, inside: false, focused: false })),
+    [],
+  )
+  function locate(seat: Seat, inside = false) {
+    setView((v) => ({
+      ...v,
+      sector: seat.sector,
+      block: seat.block,
+      row: seat.row,
+      seat,
+      inside,
+      focused: true,
+    }))
+  }
   useEffect(() => {
     let alive = true
     Promise.all([import('./view/engine'), demo.load()])
       .then(([m, inv]) => {
         if (!alive) return
-        engine.current = m.createEngine(stage.current!, inv, { choose, select })
+        engine.current = m.createEngine(stage.current!, inv, {
+          choose,
+          select,
+          ready: () => setReady(true),
+        })
         setInventory(inv)
       })
       .catch((error) => {
@@ -82,15 +125,54 @@ export default function App() {
     }
   }, [choose, select])
   useEffect(() => {
-    if (inventory) engine.current?.update(view)
-  }, [view, inventory])
+    if (inventory)
+      engine.current?.update(
+        navigating
+          ? {
+              ...view,
+              sector: undefined,
+              inside: false,
+              aerial: false,
+              fullRoof: false,
+              focused: false,
+              navigation: true,
+            }
+          : view,
+      )
+  }, [view, inventory, navigating])
+  useEffect(() => {
+    if (inventory) engine.current?.route(navigating)
+  }, [inventory, navigating])
+  useEffect(() => {
+    if (inventory) engine.current?.illuminate(sun, lighting.enabled, power)
+  }, [inventory, sun, lighting.enabled, power])
+  useEffect(() => {
+    const seat = view.seat
+    if (!inventory || !lighting.enabled || !seat || panel !== 'light') return
+    // Coalesce rapidly changing time inputs before testing the geometry.
+    const frame = requestAnimationFrame(() => {
+      const result = engine.current?.exposure(seat, sun)
+      if (result) setExposure({ seatId: seat.id, sun, result })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [inventory, lighting.enabled, view.seat, panel, sun])
+  const showRoute = useCallback((route?: SeatRoute) => {
+    engine.current?.showRoute(route)
+  }, [])
+  const followRoute = useCallback(
+    (step?: SeatRoute['steps'][number]) => engine.current?.follow(step),
+    [],
+  )
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !modal) back()
+      if (e.key === 'Escape' && !modal) {
+        if (panel) setPanel(undefined)
+        else back()
+      }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [modal, back])
+  }, [modal, back, panel])
   async function fullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -101,12 +183,23 @@ export default function App() {
     }
   }
   const { sector, seat, inside, aerial, fullRoof } = view
+  const currentExposure =
+    lighting.enabled && exposure?.seatId === seat?.id && exposure?.sun === sun
+      ? exposure.result
+      : undefined
   const hover = (s?: Sector) => engine.current?.highlight(s)
   const toggleRoof = () => setView({ ...view, fullRoof: !fullRoof })
+  function openTool(next?: Panel, trace = false) {
+    if (next === 'route') {
+      setAutoRoute(trace)
+      if (panel !== 'route' && seat) setEntry(rankEntrances(seat)[0]?.entry ?? seat.sector)
+    }
+    setPanel(next)
+  }
   return (
     <main
       className={
-        (inside ? 'inside ' : sector ? 'focus ' : '') +
+        (!navigating && inside ? 'inside ' : !navigating && sector ? 'focus ' : '') +
         (full && !document.fullscreenElement ? 'immersive' : '')
       }
     >
@@ -133,129 +226,200 @@ export default function App() {
           {full ? <Minimize /> : <Maximize />}
         </button>
       </header>
-      <div className="stage" ref={stage}>
-        <canvas aria-label="Estadio interactivo en 3D" tabIndex={0} />
-        <div className="controls">
-          {sector ? (
-            <button className="back" onClick={back}>
-              <ArrowLeft size={18} />
-              Volver al estadio
-            </button>
-          ) : (
-            <div className="modes">
-              <button
-                aria-pressed={!aerial}
-                onClick={() => {
-                  setView({ ...view, aerial: false })
-                  if (!aerial) engine.current?.reset()
-                }}
-              >
-                <Box /> Vista 3D
+      <Tools panel={panel} select={openTool} />
+      <div
+        className={
+          'experience-workspace' +
+          (panel && inventory ? ' with-panel' : '') +
+          (navigating ? ' navigating' : '')
+        }
+      >
+        <div className="stage" ref={stage}>
+          <canvas aria-label="Estadio interactivo en 3D" tabIndex={0} />
+          <div className="controls">
+            {navigating ? (
+              <button className="back" onClick={() => setPanel(undefined)}>
+                <ArrowLeft size={18} />
+                Volver a explorar
               </button>
-              <button
-                aria-pressed={aerial}
-                onClick={() => {
-                  setView({ ...view, aerial: true })
-                  if (aerial) engine.current?.reset()
-                }}
-              >
-                <Map /> Vista aérea
+            ) : sector ? (
+              <button className="back" onClick={back}>
+                <ArrowLeft size={18} />
+                Volver al estadio
               </button>
-            </div>
-          )}
-          {!sector ? (
-            <button className="roof" aria-pressed={fullRoof} onClick={toggleRoof}>
-              <Layers />
-              {fullRoof ? 'Cortar cubierta' : 'Ver cubierta'}
-            </button>
-          ) : (
-            <div className="viewTitle">
-              <ScanEye size={18} />
-              {inside ? 'Vista desde tu asiento' : 'Elige un asiento'}
-            </div>
-          )}
-        </div>
-        {sectorIds.map((id) => (
-          <button
-            key={id}
-            data-sector={id}
-            className="pin"
-            style={accent(id)}
-            onMouseEnter={() => hover(id)}
-            onMouseLeave={() => hover()}
-            onClick={() => choose(id)}
-          >
-            <span>
-              {sectors[id].short}
-              <ChevronRight size={13} />
-            </span>
-            <i />
-          </button>
-        ))}
-        <div className="toolbox">
-          <div>
-            <button aria-label="Acercar" onClick={() => engine.current?.zoom(1.24)}>
-              <Plus />
-            </button>
-            <button aria-label="Alejar" onClick={() => engine.current?.zoom(1 / 1.24)}>
-              <Minus />
-            </button>
-          </div>
-          <button
-            aria-label="Restablecer vista"
-            title="Restablecer vista"
-            onClick={() => engine.current?.reset()}
-          >
-            <RotateCcw size={18} />
-          </button>
-        </div>
-        <div className="compass" hidden={!!sector}>
-          <div className="needle">
-            <b>N</b>
-            <svg width="14" height="32" viewBox="0 0 14 32">
-              <path fill="#f59d66" d="M7 0L14 17L7 14L0 17Z" />
-              <path fill="#9d806d" d="M7 32L14 17L7 14L0 17Z" />
-            </svg>
-          </div>
-        </div>
-        <span hidden className="tooltip" />
-        {inventory && !sector && (
-          <div className="hint">
-            <Mouse size={16} />
-            Arrastra para girar <i /> Desplaza para acercar
-          </div>
-        )}
-        {!inventory && (
-          <div className="loading">
-            {failed ? (
-              <>
-                <p>El visor necesita WebGL 2. Comprueba la aceleración gráfica.</p>
-                <button className="primary" onClick={() => location.reload()}>
-                  Reintentar
-                </button>
-              </>
             ) : (
-              <>
-                <LoaderCircle />
-                Preparando estadio…
-              </>
+              <div className="modes">
+                <button
+                  aria-pressed={!aerial}
+                  onClick={() => {
+                    setView({ ...view, aerial: false })
+                    if (!aerial) engine.current?.reset()
+                  }}
+                >
+                  <Box /> Vista 3D
+                </button>
+                <button
+                  aria-pressed={aerial}
+                  onClick={() => {
+                    setView({ ...view, aerial: true })
+                    if (aerial) engine.current?.reset()
+                  }}
+                >
+                  <Map /> Vista aérea
+                </button>
+              </div>
+            )}
+            {navigating ? null : !sector ? (
+              <button className="roof" aria-pressed={fullRoof} onClick={toggleRoof}>
+                <Layers />
+                {fullRoof ? 'Cortar cubierta' : 'Ver cubierta'}
+              </button>
+            ) : (
+              <div className="viewTitle">
+                <ScanEye size={18} />
+                {inside
+                  ? 'Vista desde tu asiento'
+                  : view.focused
+                    ? 'Ubicación de tu asiento'
+                    : 'Elige un asiento'}
+              </div>
             )}
           </div>
-        )}
-        {seat && !sector && (
-          <button className="resume" onClick={() => select(seat)}>
-            <Expand size={16} />
-            Ver mi asiento
-          </button>
+          {sectorIds.map((id) => (
+            <button
+              key={id}
+              data-sector={id}
+              className="pin"
+              style={accent(id)}
+              onMouseEnter={() => hover(id)}
+              onMouseLeave={() => hover()}
+              onClick={() => choose(id)}
+            >
+              <span>
+                {sectors[id].short}
+                <ChevronRight size={13} />
+              </span>
+              <i />
+            </button>
+          ))}
+          {markerData.map(({ key, id, name }) => (
+            <button
+              className={'entrance-pin' + (entry === key ? ' current' : '')}
+              data-entrance={key}
+              key={key}
+              title={name}
+              aria-label={'Seleccionar ' + name.toLowerCase()}
+              aria-pressed={entry === key}
+              onClick={() => setEntry(key)}
+            >
+              <MapPin size={16} />
+              {id}
+              <span>{name}</span>
+            </button>
+          ))}
+          <div className="toolbox">
+            <div>
+              <button aria-label="Acercar" onClick={() => engine.current?.zoom(1.24)}>
+                <Plus />
+              </button>
+              <button aria-label="Alejar" onClick={() => engine.current?.zoom(1 / 1.24)}>
+                <Minus />
+              </button>
+            </div>
+            <button
+              aria-label="Restablecer vista"
+              title="Restablecer vista"
+              onClick={() => engine.current?.reset()}
+            >
+              <RotateCcw size={18} />
+            </button>
+          </div>
+          <div className="compass" hidden={!!sector && !navigating}>
+            <div className="needle">
+              <b>N</b>
+              <svg width="14" height="32" viewBox="0 0 14 32">
+                <path fill="#f59d66" d="M7 0L14 17L7 14L0 17Z" />
+                <path fill="#9d806d" d="M7 32L14 17L7 14L0 17Z" />
+              </svg>
+            </div>
+          </div>
+          <span hidden className="tooltip" />
+          {inventory && !sector && !navigating && (
+            <div className="hint">
+              <Mouse size={16} />
+              Arrastra para girar <i /> Desplaza para acercar
+            </div>
+          )}
+          {!ready && (
+            <div className="loading">
+              {failed ? (
+                <>
+                  <p>El visor necesita WebGL 2. Comprueba la aceleración gráfica.</p>
+                  <button className="primary" onClick={() => location.reload()}>
+                    Reintentar
+                  </button>
+                </>
+              ) : (
+                <>
+                  <LoaderCircle />
+                  Preparando estadio…
+                </>
+              )}
+            </div>
+          )}
+          {seat && !sector && !navigating && (
+            <button className="resume" onClick={() => locate(seat, true)}>
+              <Expand size={16} />
+              Ver mi asiento
+            </button>
+          )}
+        </div>
+        {panel && inventory && (
+          <Sidebar kind={panel} close={() => setPanel(undefined)}>
+            {panel === 'finder' ? (
+              <SeatFinder
+                inventory={inventory}
+                seat={seat}
+                locate={locate}
+                perspective={() => {
+                  if (seat) locate(seat, true)
+                }}
+                overview={back}
+                light={() => openTool('light')}
+                route={() => openTool('route', true)}
+                review={inside ? () => setModal('review') : undefined}
+              />
+            ) : panel === 'light' ? (
+              <LightPanel
+                settings={lighting}
+                update={setLighting}
+                sun={sun}
+                power={power}
+                seat={seat}
+                exposure={currentExposure}
+              />
+            ) : (
+              <RoutePanel
+                seat={seat}
+                entry={entry}
+                setEntry={setEntry}
+                onRoute={showRoute}
+                onFollow={followRoute}
+                autoStart={autoRoute}
+              />
+            )}
+          </Sidebar>
         )}
       </div>
-      {sector && inventory ? (
+      {navigating || panel === 'finder' ? null : sector && inventory ? (
         <Selection
           inventory={inventory}
           view={view}
           update={setView}
           select={select}
-          review={() => setModal('review')}
+          review={() => {
+            if (seat?.available) setModal('review')
+          }}
         />
       ) : (
         <Sectors choose={choose} hover={hover} seat={seat} />

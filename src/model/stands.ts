@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { sectors, type Sector } from '../data/sectors'
 import { Batch, label } from './geometry'
+import { gateHalfT, gateT } from '../navigation/entrances'
 import { at, backOfStand, firstFloor, floor, lengthAt, location, passage, step } from './layout'
 
 export function stand(id: Sector) {
@@ -59,11 +60,12 @@ export function stand(id: Sector) {
 
   const top = floor(id, s.rows + 1)
   band(0, 1, back, top, back + 2.6, top, '#83756a')
-  band(0, 1, back + 2.6, 0, back + 2.6, top, '#40382f')
+  band(0, 1, back + 2.6, 0, back + 2.6, top - 0.08, '#40382f')
   for (let i = 0; i < 56; i++) {
     const t = i / 56,
       next = (i + 1) / 56
     for (const r of [s.front - 0.21, back + 1.9]) {
+      if (r > back && t < gateT(id) + gateHalfT(id) && next > gateT(id) - gateHalfT(id)) continue
       const y = r < s.front ? firstFloor : top
       metal.beam(at(id, t, r, y + 0.98), at(id, next, r, y + 0.98), 0.047, '#b5ad9e')
       metal.beam(at(id, t, r, y + 0.45), at(id, next, r, y + 0.45), 0.026, '#807969')
@@ -73,10 +75,10 @@ export function stand(id: Sector) {
 
   for (let block = 1; block <= s.blocks; block++) {
     if (!passage(id, 12, block)) continue
-    const t = (block - 1 + 0.22) / s.blocks,
+    const t = (block - 1 + 0.222) / s.blocks,
       r = s.front + 11 * step
     const y = floor(id, 12)
-    const w = (0.29 * lengthAt(id, r)) / s.blocks
+    const w = (0.255 * lengthAt(id, r)) / s.blocks
     box(t, r + 1.44, y + 0.59, w, 1.2, 2.88, '#28231e')
     box(t, r + 1.44, y + 1.23, w + 0.13, 0.16, 2.92, '#c4b4a0')
     box(t, r + 0.01, y + 1.21, w, 0.32, 0.08, '#46342a')
@@ -88,8 +90,10 @@ export function stand(id: Sector) {
 
   // The viewer uses this first mesh to resolve sector clicks.
   const grading = concrete.mesh()
-  grading.receiveShadow = true
-  group.add(grading, metal.mesh())
+  grading.castShadow = grading.receiveShadow = true
+  const rails = metal.mesh()
+  rails.castShadow = rails.receiveShadow = true
+  group.add(grading, rails)
   const names = {
     pacifico: 'FERNANDO CORNEJO JIMÉNEZ',
     andes: 'HÉROES DE TOPATER',
