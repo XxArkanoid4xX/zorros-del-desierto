@@ -2,6 +2,8 @@
 
 Explorador del Estadio Municipal Zorros del Desierto de Calama, Región de Antofagasta, Chile. El propósito es comparar la vista a la cancha desde distintas localidades del estadio antes de elegir un asiento.
 
+[Abrir Zorros del Desierto 3D](https://zorros-del-desierto.vercel.app/)
+
 ## Experiencia
 
 - Modelo procedural con graderías de hormigón, mosaicos de butacas, cubiertas longitudinales y fachada de tonos cobre, cuatro esquinas abiertas al nivel de las gradas, accesos, casetas e iluminación. La cancha tiene líneas, arcos y red, con una franja perimetral de circulación a ras de césped.
