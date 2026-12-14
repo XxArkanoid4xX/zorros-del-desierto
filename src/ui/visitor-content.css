@@ -250,7 +250,49 @@
   font-size: 0.92rem;
 }
 
-@media (max-width: 950px) {
+@media (min-width: 761px) and (max-width: 950px) {
+  .stadium-experience header {
+    padding-inline: 16px;
+  }
+
+  .stadium-experience header h1 {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .stadium-experience h1 img {
+    width: 34px;
+    margin-right: 5px;
+  }
+
+  .stadium-experience .venue {
+    margin-left: 12px;
+    padding-left: 12px;
+    white-space: nowrap;
+  }
+
+  .stadium-experience .venue strong {
+    font-size: 12px;
+  }
+
+  .visitor-links + .help {
+    flex: none;
+    width: 38px;
+    min-height: 44px;
+    margin-left: 12px;
+  }
+
+  .visitor-links + .help span {
+    display: none;
+  }
+
+  .stadium-experience:not(.immersive):not(:fullscreen) .full {
+    flex: none;
+    margin-left: 6px;
+  }
+}
+
+@media (max-width: 760px) {
   .stadium-experience:not(.immersive):not(:fullscreen) {
     padding-bottom: 44px;
   }
