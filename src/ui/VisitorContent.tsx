@@ -86,13 +86,13 @@ function PresentationVideo() {
       <div className="film-player">
         <video
           ref={video}
-          width={1920}
-          height={1080}
+          width={1080}
+          height={1920}
           controls
           playsInline
           preload="none"
           poster={media + 'portada.webp'}
-          aria-label="Video comercial del Estadio Zorros del Desierto"
+          aria-label="Antes de llegar, video del Estadio Zorros del Desierto"
           onPlay={() => setStarted(true)}
           onError={() => setFailed(true)}
           src={videoUrl}
@@ -161,11 +161,13 @@ export default function VisitorContent() {
           <div className="visitor-heading">
             <h2 id="titulo-presentacion">Conoce el estadio desde una nueva perspectiva</h2>
             <p>
-              Descubre la representación digital del Estadio Zorros del Desierto y las posibilidades
-              que ofrece esta experiencia interactiva.
+              <strong>Antes de llegar</strong> recorre el Estadio Zorros del Desierto, desde el
+              paisaje de Calama hasta la vista desde una butaca y el camino para llegar a ella.
             </p>
           </div>
-          <PresentationVideo />
+          <div className="film-content">
+            <PresentationVideo />
+          </div>
         </div>
       </section>
       <footer className="visitor-footer">

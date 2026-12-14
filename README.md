@@ -16,7 +16,7 @@ Explorador del Estadio Municipal Zorros del Desierto de Calama, Región de Antof
 
 Los enlaces **Guía de uso** y **Ver video** llevan a los apartados situados debajo del visor. La guía recorre los controles de cámara, la elección de sectores, la búsqueda y perspectiva de una butaca y el recorrido orientativo desde un ingreso. Sus cuatro imágenes WebP se capturaron en la plataforma publicada.
 
-El [video comercial](https://zorros-del-desierto.vercel.app/presentacion/zorros-del-desierto.mp4) es una versión web de 74 segundos del máster de Calama, en 1080p a 30 fps, con locución y subtítulos integrados. Se sirve como recurso estático desde `public/presentacion/` en el mismo Vercel. El reproductor nativo utiliza `preload="none"` y comienza por acción del visitante. La portada es un recorte del panorama de 2025 de Andre el gigante, publicado bajo CC0. [Fotografía original](https://commons.wikimedia.org/wiki/File:PanoramaEstadioZorrosdelDesierto2025.jpg)
+El [video comercial «Antes de llegar»](https://zorros-del-desierto.vercel.app/presentacion/zorros-del-desierto.mp4) es una edición web vertical de 84 segundos, en 1080 × 1920 a 30 fps, con locución, música y subtítulos integrados. Combina animación 3D del estadio con capturas reales de la plataforma. El MP4 y su portada, extraída de una escena del video, se sirven como archivos estáticos desde `public/presentacion/`. El reproductor nativo utiliza `preload="none"` y comienza por acción del visitante.
 
 ## Encuentra tu asiento
 

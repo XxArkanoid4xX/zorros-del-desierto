@@ -178,9 +178,15 @@
   font-size: 0.93rem;
 }
 
+.film-content {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
 .film-player {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 9 / 16;
   background: #0e0907;
   border: 1px solid #684531;
   border-radius: 15px;
@@ -191,6 +197,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .film-player video:focus-visible {
@@ -223,6 +230,23 @@
 
 .film-message {
   margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .visitor-film .visitor-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(32px, 7vw, 100px);
+  }
+
+  .visitor-film .visitor-heading {
+    margin-bottom: 0;
+  }
+
+  .film-content {
+    width: min(420px, 42svh);
+  }
 }
 
 .visitor-footer {

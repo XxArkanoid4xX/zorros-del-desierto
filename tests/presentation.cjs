@@ -50,16 +50,24 @@ async function check(browser, { name, ...options }) {
     const film = page.getByRole('region', { name: 'Conoce el estadio desde una nueva perspectiva' })
     assert.equal(new URL(page.url()).hash, '#presentacion')
     const player = film.locator('video')
+    assert.equal(await page.locator('video').count(), 1)
+    assert.equal(await player.getAttribute('src'), filmPath)
     const cover = await player.evaluate(async (element) => {
       const poster = new Image()
       poster.src = element.poster
       await poster.decode()
-      return { width: poster.naturalWidth, paused: element.paused, preload: element.preload }
+      return {
+        width: poster.naturalWidth,
+        height: poster.naturalHeight,
+        paused: element.paused,
+        autoplay: element.autoplay,
+        preload: element.preload,
+      }
     })
-    assert.deepEqual(cover, { width: 1280, paused: true, preload: 'none' })
+    assert.deepEqual(cover, { width: 720, height: 1280, paused: true, autoplay: false, preload: 'none' })
     assert.equal(videoRequests.length, 0, 'El MP4 se solicita antes de que el visitante lo reproduzca')
     const box = await player.boundingBox()
-    assert.ok(Math.abs(box.width / box.height - 16 / 9) < 0.025)
+    assert.ok(Math.abs(box.width / box.height - 9 / 16) < 0.01)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     await page.screenshot({ path: 'test-results/presentacion-video-' + name + '.png' })
 
@@ -77,9 +85,9 @@ async function check(browser, { name, ...options }) {
       inline: element.playsInline,
       error: element.error?.code ?? null,
     }))
-    assert.equal(playback.width, 1920)
-    assert.equal(playback.height, 1080)
-    assert.equal(playback.duration, 74)
+    assert.equal(playback.width, 1080)
+    assert.equal(playback.height, 1920)
+    assert.equal(playback.duration, 84)
     assert.ok(playback.ready >= 2 && playback.controls && playback.inline && !playback.muted)
     assert.equal(playback.error, null)
     assert.ok(videoRequests.length > 0)
@@ -87,10 +95,10 @@ async function check(browser, { name, ...options }) {
     await player.evaluate((element) => {
       element.pause()
       element.volume = 0.4
-      element.currentTime = 52
+      element.currentTime = 81
     })
     await page.waitForFunction(() => !document.querySelector('video').seeking)
-    assert.deepEqual(await player.evaluate((element) => [element.paused, element.volume, element.currentTime]), [true, 0.4, 52])
+    assert.deepEqual(await player.evaluate((element) => [element.paused, element.volume, element.currentTime]), [true, 0.4, 81])
 
     await action(page.getByRole('link', { name: 'Volver al visor 3D' }))
     assert.equal(new URL(page.url()).hash, '#explorar')
