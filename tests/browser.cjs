@@ -57,7 +57,7 @@ async function run() {
         await page.evaluate(
           () =>
             document.documentElement.scrollWidth <= innerWidth &&
-            document.documentElement.scrollHeight <= innerHeight,
+            document.querySelector('#explorar').getBoundingClientRect().bottom <= innerHeight + 1,
         ),
         true,
       )

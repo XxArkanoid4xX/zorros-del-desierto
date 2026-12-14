@@ -1,0 +1,310 @@
+.visitor-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 30px);
+  margin-left: auto;
+  padding-left: 16px;
+  white-space: nowrap;
+}
+
+.visitor-links + .help {
+  margin-left: clamp(16px, 2.2vw, 36px);
+}
+
+.visitor-links a,
+.visitor-footer a,
+.film-message a {
+  color: #ffd5bb;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+}
+
+.visitor-links a,
+.visitor-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.visitor-links a:hover,
+.visitor-footer a:hover {
+  color: #fffaf5;
+  text-decoration: underline;
+}
+
+.visitor-links a:focus-visible,
+.visitor-footer a:focus-visible,
+.film-message a:focus-visible,
+.film-player video:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.stadium-experience:fullscreen .visitor-links {
+  display: none;
+}
+
+.stadium-experience:fullscreen .help {
+  margin-left: auto;
+}
+
+.visitor-guide,
+.visitor-film,
+.visitor-footer {
+  padding-inline: var(--pad);
+}
+
+.visitor-guide,
+.visitor-film {
+  padding-block: clamp(44px, 6vw, 88px);
+  border-top: 1px solid #53372b;
+}
+
+.visitor-guide {
+  background: radial-gradient(ellipse at 13% 0%, #2c1a13, transparent 65%), #1b120f;
+}
+
+.visitor-film {
+  background: radial-gradient(ellipse at 78% 0%, #302016, transparent 66%), #160e0b;
+}
+
+.visitor-shell {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.visitor-heading {
+  display: grid;
+  gap: 12px;
+  max-width: 850px;
+  margin-bottom: clamp(22px, 4vw, 42px);
+}
+
+.visitor-heading h2 {
+  margin: 0;
+  font: 700 clamp(2.55rem, 6vw, 4.85rem)/0.99 'Barlow Condensed', sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.visitor-heading p {
+  max-width: 65ch;
+  margin: 0;
+  color: #e2cbbd;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.visitor-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2.6vw, 26px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.visitor-step {
+  overflow: hidden;
+  background: #2a1b15;
+  border: 1px solid #5c3e2f;
+  border-radius: 15px;
+  transition: border-color 180ms, transform 180ms;
+}
+
+@media (hover: hover) {
+  .visitor-step:hover {
+    border-color: #aa6b49;
+    transform: translateY(-3px);
+  }
+}
+
+.visitor-step img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #201510;
+  border-bottom: 1px solid #5c3e2f;
+}
+
+.visitor-step-copy {
+  padding: clamp(16px, 2.4vw, 26px);
+}
+
+.visitor-step-marker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffc297;
+}
+
+.visitor-step-marker span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+}
+
+.visitor-step h3 {
+  margin: 12px 0 8px;
+  font-size: clamp(1.2rem, 2.25vw, 1.65rem);
+  letter-spacing: -0.026em;
+}
+
+.visitor-step p,
+.visitor-note,
+.film-message {
+  margin: 0;
+  color: #e1c9bb;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.visitor-step p strong {
+  color: #fff3e9;
+  font-weight: 650;
+}
+
+.visitor-note {
+  margin-top: 24px;
+  padding-left: 12px;
+  border-left: 2px solid #bc7752;
+  font-size: 0.93rem;
+}
+
+.film-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0e0907;
+  border: 1px solid #684531;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.film-player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.film-player video:focus-visible {
+  outline-offset: -3px;
+}
+
+.film-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(56px, 8vw, 80px);
+  aspect-ratio: 1;
+  border: 1px solid #fff3dcbb;
+  border-radius: 50%;
+  background: #180f0ce8;
+  color: #fff3e9;
+  box-shadow: 0 6px 24px #10090691;
+}
+
+.film-play:hover {
+  background: #683923;
+  color: #fff;
+}
+
+.film-play svg {
+  fill: currentColor;
+  margin-left: 3px;
+}
+
+.film-message {
+  margin-top: 12px;
+}
+
+.visitor-footer {
+  padding-block: 22px;
+  background: #100a08;
+  border-top: 1px solid #53372b;
+}
+
+.visitor-footer .visitor-shell {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.visitor-footer p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.visitor-footer span {
+  color: #d4bbaa;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 950px) {
+  .stadium-experience:not(.immersive):not(:fullscreen) {
+    padding-bottom: 44px;
+  }
+
+  .visitor-links {
+    position: absolute;
+    inset: auto 0 0;
+    height: 44px;
+    justify-content: center;
+    gap: 22px;
+    padding-inline: var(--pad);
+    background: #1d130e;
+    border-top: 1px solid #5c3e2f;
+  }
+
+  .visitor-links::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 50%;
+    width: 1px;
+    background: #674633;
+  }
+
+  .visitor-links a {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .visitor-links + .help {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .visitor-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visitor-step {
+    transition: none;
+  }
+
+  .visitor-step:hover {
+    transform: none;
+  }
+}

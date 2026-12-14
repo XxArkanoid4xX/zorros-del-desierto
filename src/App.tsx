@@ -24,6 +24,7 @@ import { demo, sectorIds, sectors, type Inventory, type Seat, type Sector } from
 import { initial, type View } from './view/camera'
 import { Modal, Sectors, Selection, accent } from './ui/Panels'
 import { SeatFinder } from './ui/SeatFinder'
+import VisitorContent, { VisitorLinks } from './ui/VisitorContent'
 import type { Engine } from './view/engine'
 import {
   initialLighting,
@@ -40,7 +41,17 @@ import { rankEntrances, type SeatRoute } from './navigation/route'
 import './experience.css'
 
 export default function App() {
-  const stage = useRef<HTMLDivElement>(null),
+  return (
+    <main>
+      <Stadium />
+      <VisitorContent />
+    </main>
+  )
+}
+
+function Stadium() {
+  const viewer = useRef<HTMLElement>(null),
+    stage = useRef<HTMLDivElement>(null),
     engine = useRef<Engine | null>(null)
   const [inventory, setInventory] = useState<Inventory>()
   const [view, setView] = useState<View>(initial)
@@ -116,7 +127,7 @@ export default function App() {
         console.error(error)
         setFailed(true)
       })
-    const fs = () => setFull(!!document.fullscreenElement)
+    const fs = () => setFull(document.fullscreenElement === viewer.current)
     document.addEventListener('fullscreenchange', fs)
     return () => {
       alive = false
@@ -176,7 +187,7 @@ export default function App() {
   async function fullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
-      else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen()
+      else if (document.fullscreenEnabled && viewer.current) await viewer.current.requestFullscreen()
       else setFull(!full)
     } catch {
       setFull(!full)
@@ -197,14 +208,19 @@ export default function App() {
     setPanel(next)
   }
   return (
-    <main
+    <section
+      id="explorar"
+      ref={viewer}
+      aria-labelledby="titulo-estadio"
+      tabIndex={-1}
       className={
-        (!navigating && inside ? 'inside ' : !navigating && sector ? 'focus ' : '') +
-        (full && !document.fullscreenElement ? 'immersive' : '')
+        'stadium-experience' +
+        (!navigating && inside ? ' inside' : !navigating && sector ? ' focus' : '') +
+        (full && !document.fullscreenElement ? ' immersive' : '')
       }
     >
       <header>
-        <h1>
+        <h1 id="titulo-estadio">
           <img src="/marca.svg" alt="" />
           ZORROS DEL DESIERTO <b>3D</b>
         </h1>
@@ -214,6 +230,7 @@ export default function App() {
             <MapPin size={13} /> Calama, Chile
           </span>
         </div>
+        <VisitorLinks />
         <button className="help" onClick={() => setModal('help')} aria-label="Cómo explorar">
           <CircleHelp size={19} />
           <span>Cómo explorar</span>
@@ -449,6 +466,6 @@ export default function App() {
           {err}
         </button>
       )}
-    </main>
+    </section>
   )
 }

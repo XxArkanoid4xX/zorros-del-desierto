@@ -12,6 +12,12 @@ Explorador del Estadio Municipal Zorros del Desierto de Calama, Región de Antof
 - Vista desde la butaca, giro desde una posición fija, cambio de localidad y confirmación simulada. El regreso conserva la selección durante la sesión.
 - Controles con mouse, teclado, arrastre táctil y zoom con dos dedos.
 
+## Guía y presentación audiovisual
+
+Los enlaces **Guía de uso** y **Ver video** llevan a los apartados situados debajo del visor. La guía recorre los controles de cámara, la elección de sectores, la búsqueda y perspectiva de una butaca y el recorrido orientativo desde un ingreso. Sus cuatro imágenes WebP se capturaron en la plataforma publicada.
+
+El [video comercial](https://zorros-del-desierto.vercel.app/presentacion/zorros-del-desierto.mp4) es una versión web de 74 segundos del máster de Calama, en 1080p a 30 fps, con locución y subtítulos integrados. Se sirve como recurso estático desde `public/presentacion/` en el mismo Vercel. El reproductor nativo utiliza `preload="none"` y comienza por acción del visitante. La portada es un recorte del panorama de 2025 de Andre el gigante, publicado bajo CC0. [Fotografía original](https://commons.wikimedia.org/wiki/File:PanoramaEstadioZorrosdelDesierto2025.jpg)
+
 ## Encuentra tu asiento
 
 Busca por tribuna, fila y número, o usa el código de una localidad como `P-2-1`. También se pueden escribir los nombres históricos de las tribunas. El buscador consulta las 12.102 localidades simuladas y utiliza sus coordenadas para centrar y resaltar la butaca. Desde la ficha puedes ver el campo desde esa posición, consultar su exposición solar o abrir el recorrido. La navegación conserva la localidad seleccionada.
@@ -79,6 +85,8 @@ npm run build
 Vercel usa Node.js 24, preset Vite, `npm ci`, `npm run build` y la salida estática `dist`. La aplicación funciona sin variables de entorno.
 
 Para el recorrido automatizado, ejecuta `npx playwright install chromium --only-shell`. Sirve la compilación con `npm run preview -- --port 4176` y ejecuta `npm run test:browser` en otra terminal. También puedes pasar una URL como argumento a ese último comando. La prueba abre Chromium aislado, compara vistas y verifica la interacción con mouse y con pantalla táctil emulada. Cubre el flujo de selección y confirmación, el buscador, las rutas, los estados de luz y la adaptación en escritorio, móvil y tablet.
+
+Con la misma URL, `npm run test:presentation` comprueba la navegación a la guía y el video, las imágenes, el enlace de regreso al visor y la reproducción, incluida la ausencia de solicitudes al archivo de video antes de pulsar reproducir.
 
 ## Límites
 

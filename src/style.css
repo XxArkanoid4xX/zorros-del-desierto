@@ -51,7 +51,7 @@ button svg {
 button:hover {
   color: var(--accent);
 }
-main {
+.stadium-experience {
   background: radial-gradient(ellipse at 49% 41%, #503927 0, #372313 43%, #24160c 73%, #1d1209 100%);
   height: 100dvh;
   display: flex;
@@ -1095,7 +1095,7 @@ h1 {
 h1 img {
   width: 44px;
 }
-main {
+.stadium-experience {
   background: radial-gradient(ellipse at 48% 38%, #3b2b20 0%, #271b15 50%, #18100e 100%);
 }
 .stage:before {
