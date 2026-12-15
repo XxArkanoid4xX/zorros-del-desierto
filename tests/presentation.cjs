@@ -52,6 +52,8 @@ async function check(browser, { name, ...options }) {
     const player = film.locator('video')
     assert.equal(await page.locator('video').count(), 1)
     assert.equal(await player.getAttribute('src'), filmPath)
+    assert.equal(await player.getAttribute('aria-label'),
+      'El estadio, desde una nueva perspectiva. Video del Estadio Zorros del Desierto')
     const cover = await player.evaluate(async (element) => {
       const poster = new Image()
       poster.src = element.poster
@@ -87,7 +89,7 @@ async function check(browser, { name, ...options }) {
     }))
     assert.equal(playback.width, 1080)
     assert.equal(playback.height, 1920)
-    assert.equal(playback.duration, 84)
+    assert.equal(playback.duration, 78)
     assert.ok(playback.ready >= 2 && playback.controls && playback.inline && !playback.muted)
     assert.equal(playback.error, null)
     assert.ok(videoRequests.length > 0)
@@ -95,10 +97,10 @@ async function check(browser, { name, ...options }) {
     await player.evaluate((element) => {
       element.pause()
       element.volume = 0.4
-      element.currentTime = 81
+      element.currentTime = 75
     })
     await page.waitForFunction(() => !document.querySelector('video').seeking)
-    assert.deepEqual(await player.evaluate((element) => [element.paused, element.volume, element.currentTime]), [true, 0.4, 81])
+    assert.deepEqual(await player.evaluate((element) => [element.paused, element.volume, element.currentTime]), [true, 0.4, 75])
 
     await action(page.getByRole('link', { name: 'Volver al visor 3D' }))
     assert.equal(new URL(page.url()).hash, '#explorar')

@@ -92,7 +92,7 @@ function PresentationVideo() {
           playsInline
           preload="none"
           poster={media + 'portada.webp'}
-          aria-label="Antes de llegar, video del Estadio Zorros del Desierto"
+          aria-label="El estadio, desde una nueva perspectiva. Video del Estadio Zorros del Desierto"
           onPlay={() => setStarted(true)}
           onError={() => setFailed(true)}
           src={videoUrl}
@@ -161,8 +161,8 @@ export default function VisitorContent() {
           <div className="visitor-heading">
             <h2 id="titulo-presentacion">Conoce el estadio desde una nueva perspectiva</h2>
             <p>
-              <strong>Antes de llegar</strong> recorre el Estadio Zorros del Desierto, desde el
-              paisaje de Calama hasta la vista desde una butaca y el camino para llegar a ella.
+              Explora el modelo 3D de Calama, localiza una butaca y conoce el recorrido
+              orientativo desde el ingreso hasta tu localidad.
             </p>
           </div>
           <div className="film-content">
