@@ -2,10 +2,15 @@ import { useId, useMemo, useState, type FormEvent } from 'react'
 import { sectorIds, sectors, money, type Inventory, type Seat, type Sector } from '../data/inventory'
 import { searchInventory } from '../data/seatSearch'
 import { LocateFixed, Route, ScanEye, Sun } from './icons'
+import { SeatPlan } from './SeatPlan'
+import { SeatComparison } from './SeatComparison'
 
 type Props = {
   inventory: Inventory
   seat?: Seat
+  previous?: Seat
+  compare: (seat: Seat) => void
+  choose: (sector: Sector) => void
   locate: (seat: Seat) => void
   perspective: () => void
   overview: () => void
@@ -17,6 +22,9 @@ type Props = {
 export function SeatFinder({
   inventory,
   seat,
+  previous,
+  compare,
+  choose,
   locate,
   perspective,
   overview,
@@ -32,9 +40,27 @@ export function SeatFinder({
   const [row, setRow] = useState(seat ? String(seat.row) : '')
   const [number, setNumber] = useState(seat ? String(seat.number) : '')
   const [code, setCode] = useState('')
+  const [block, setBlock] = useState(seat?.block ?? 1)
   const [error, setError] = useState('')
   const rows = sector ? inventory[sector] : []
   const places = rows[Number(row) - 1] ?? []
+
+  function chooseSector(next: Sector | '') {
+    setSector(next)
+    setRow('')
+    setNumber('')
+    setCode('')
+    setBlock(1)
+    setError('')
+    if (next) choose(next)
+  }
+
+  function sync(found: Seat) {
+    setSector(found.sector)
+    setRow(String(found.row))
+    setNumber(String(found.number))
+    setBlock(found.block)
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,30 +70,22 @@ export function SeatFinder({
       return
     }
     setError('')
-    setSector(found.sector)
-    setRow(String(found.row))
-    setNumber(String(found.number))
+    sync(found)
     locate(found)
   }
 
   return (
     <>
       <h2>Encuentra tu asiento</h2>
-      <p className="panel-note">
-        Consulta la numeración de la maqueta. El inventario y los precios son simulados.
-      </p>
+      <p className="panel-note">Elige una tribuna o busca un código. La numeración y los precios son referenciales.</p>
+      <SeatPlan selected={sector} choose={chooseSector} />
       <form className="finder-form" onSubmit={submit} onChange={() => setError('')}>
         <label className="field-control">
           Sector
           <select
             aria-label="Sector"
             value={sector}
-            onChange={(e) => {
-              setSector(e.target.value as Sector | '')
-              setRow('')
-              setNumber('')
-              setCode('')
-            }}
+            onChange={(e) => chooseSector(e.target.value as Sector | '')}
           >
             <option value="">Selecciona una tribuna</option>
             {sectorIds.map((id) => (
@@ -137,6 +155,30 @@ export function SeatFinder({
           </p>
         )}
       </form>
+      {sector && places.length > 0 && (
+        <div className="calama-seat-row">
+          <label className="field-control">Bloque de la fila {row}
+            <select value={block} onChange={(event) => setBlock(Number(event.target.value))}>
+              {Array.from({ length: sectors[sector].blocks }, (_, i) => <option key={i} value={i + 1}>Bloque {i + 1}</option>)}
+            </select>
+          </label>
+          <div className="calama-seat-numbers" role="group" aria-label="Localidades del bloque">
+            {places.filter((point) => point.block === block).map((point) => (
+              <button key={point.id} type="button" aria-pressed={seat?.id === point.id}
+                aria-label={`Ubicar asiento ${point.number}${point.available ? '' : ', no disponible'}`}
+                data-available={point.available}
+                onClick={() => {
+                  sync(point)
+                  setCode('')
+                  setError('')
+                  locate(point)
+                }}>
+                {point.number}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {seat && (
         <div className="finder-result">
           <div className="finder-summary" aria-live="polite">
@@ -148,6 +190,11 @@ export function SeatFinder({
               {seat.available ? 'Disponible' : 'No disponible'} · {money(seat.price)} referencial
             </span>
           </div>
+          <SeatComparison current={seat} previous={previous} compare={(point) => {
+            sync(point)
+            setCode('')
+            compare(point)
+          }} />
           <div className="finder-actions">
             <button onClick={perspective}>
               <ScanEye size={17} /> Ver desde mi asiento

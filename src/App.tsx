@@ -39,22 +39,47 @@ import { calculateSun, fixtureLevel, type SunReading } from './solar/position'
 import type { Exposure } from './solar/exposure'
 import { rankEntrances, type SeatRoute } from './navigation/route'
 import './experience.css'
+import './calama.css'
 
 export default function App() {
+  const [panel, setPanel] = useState<Panel>()
   useLayoutEffect(() => {
     // The initial fragment can resolve before React has mounted its destination.
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
   return (
-    <main>
-      <Stadium />
-      <VisitorContent />
-    </main>
+    <>
+      <a className="calama-skip" href="#explorar">Ir al explorador</a>
+      <header className="calama-header">
+        <div className="calama-shell calama-nav">
+          <a href="#inicio" className="calama-brand"><img src="/marca.svg" width="38" height="38" alt="" /> Zorros del Desierto <b>3D</b></a>
+          <VisitorLinks />
+        </div>
+      </header>
+      <main id="inicio">
+        <div className="calama-shell">
+          <section className="calama-hero" aria-labelledby="nombre-estadio">
+            <div className="calama-intro">
+              <p className="calama-location"><MapPin size={16} aria-hidden="true" /> Calama, Chile</p>
+              <h1 id="nombre-estadio">Zorros del<br /><span>Desierto</span></h1>
+              <p>Explora el estadio de Cobreloa y mira la cancha desde la localidad que elijas.</p>
+              <div className="calama-actions">
+                <a href="#explorar" className="primary" onClick={() => setPanel(undefined)}>Explorar estadio <ChevronRight size={16} aria-hidden="true" /></a>
+                <a href="#explorar" onClick={() => setPanel('finder')}>Abrir plano de asientos</a>
+              </div>
+            </div>
+            <img className="calama-hero-image" src="/presentacion/estadio-3d.jpg" width="1280" height="588" alt="Modelo 3D del estadio de Calama, con las graderías naranjas alrededor de la cancha" fetchPriority="high" />
+          </section>
+          <Stadium panel={panel} setPanel={setPanel} />
+        </div>
+        <VisitorContent />
+      </main>
+    </>
   )
 }
 
-function Stadium() {
+function Stadium({ panel, setPanel }: { panel?: Panel; setPanel: (panel?: Panel) => void }) {
   const viewer = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
     engine = useRef<Engine | null>(null)
@@ -65,7 +90,7 @@ function Stadium() {
   const [full, setFull] = useState(false)
   const [modal, setModal] = useState<'help' | 'review' | 'done'>()
   const [err, setErr] = useState('')
-  const [panel, setPanel] = useState<Panel>()
+  const [compared, setCompared] = useState<{ current?: Seat; previous?: Seat }>({})
   const [entry, setEntry] = useState<Sector>('sur')
   const [autoRoute, setAutoRoute] = useState(false)
   const [lighting, setLighting] = useState(initialLighting)
@@ -89,8 +114,12 @@ function Stadium() {
       }),
     [],
   )
+  const remember = useCallback((seat: Seat) => {
+    setCompared((pair) => pair.current?.id === seat.id ? pair : { current: seat, previous: pair.current })
+  }, [])
   const select = useCallback((seat: Seat) => {
-    if (seat.available)
+    if (seat.available) {
+      remember(seat)
       setView((v) => ({
         ...v,
         sector: seat.sector,
@@ -100,12 +129,14 @@ function Stadium() {
         focused: false,
         seat,
       }))
-  }, [])
+    }
+  }, [remember])
   const back = useCallback(
     () => setView((v) => ({ ...v, sector: undefined, inside: false, focused: false })),
     [],
   )
   function locate(seat: Seat, inside = false) {
+    if (inside) remember(seat)
     setView((v) => ({
       ...v,
       sector: seat.sector,
@@ -188,7 +219,7 @@ function Stadium() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [modal, back, panel])
+  }, [modal, back, panel, setPanel])
   async function fullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -225,17 +256,7 @@ function Stadium() {
       }
     >
       <header>
-        <h1 id="titulo-estadio">
-          <img src="/marca.svg" alt="" />
-          ZORROS DEL DESIERTO <b>3D</b>
-        </h1>
-        <div className="venue">
-          <strong>Estadio Municipal</strong>
-          <span>
-            <MapPin size={13} /> Calama, Chile
-          </span>
-        </div>
-        <VisitorLinks />
+        <h2 id="titulo-estadio">Explora el estadio</h2>
         <button className="help" onClick={() => setModal('help')} aria-label="Cómo explorar">
           <CircleHelp size={19} />
           <span>Cómo explorar</span>
@@ -396,56 +417,63 @@ function Stadium() {
             </button>
           )}
         </div>
-        {panel && inventory && (
-          <Sidebar kind={panel} close={() => setPanel(undefined)}>
-            {panel === 'finder' ? (
-              <SeatFinder
-                inventory={inventory}
-                seat={seat}
-                locate={locate}
-                perspective={() => {
-                  if (seat) locate(seat, true)
-                }}
-                overview={back}
-                light={() => openTool('light')}
-                route={() => openTool('route', true)}
-                review={inside ? () => setModal('review') : undefined}
-              />
-            ) : panel === 'light' ? (
-              <LightPanel
-                settings={lighting}
-                update={setLighting}
-                sun={sun}
-                power={power}
-                seat={seat}
-                exposure={currentExposure}
-              />
-            ) : (
-              <RoutePanel
-                seat={seat}
-                entry={entry}
-                setEntry={setEntry}
-                onRoute={showRoute}
-                onFollow={followRoute}
-                autoStart={autoRoute}
-              />
-            )}
-          </Sidebar>
-        )}
+        <div className="workspace-side">
+          {panel && inventory && (
+            <Sidebar kind={panel} close={() => setPanel(undefined)}>
+              {panel === 'finder' ? (
+                <SeatFinder
+                  inventory={inventory}
+                  seat={seat}
+                  previous={inside ? compared.previous : undefined}
+                  compare={(point) => locate(point, true)}
+                  choose={choose}
+                  locate={locate}
+                  perspective={() => {
+                    if (seat) locate(seat, true)
+                  }}
+                  overview={back}
+                  light={() => openTool('light')}
+                  route={() => openTool('route', true)}
+                  review={inside ? () => setModal('review') : undefined}
+                />
+              ) : panel === 'light' ? (
+                <LightPanel
+                  settings={lighting}
+                  update={setLighting}
+                  sun={sun}
+                  power={power}
+                  seat={seat}
+                  exposure={currentExposure}
+                />
+              ) : (
+                <RoutePanel
+                  seat={seat}
+                  entry={entry}
+                  setEntry={setEntry}
+                  onRoute={showRoute}
+                  onFollow={followRoute}
+                  autoStart={autoRoute}
+                />
+              )}
+            </Sidebar>
+          )}
+          {navigating || panel === 'finder' ? null : sector && inventory ? (
+            <Selection
+              inventory={inventory}
+              view={view}
+              update={setView}
+              select={select}
+              previous={compared.previous}
+              compare={(point) => locate(point, true)}
+              review={() => {
+                if (seat?.available) setModal('review')
+              }}
+            />
+          ) : (
+            <Sectors choose={choose} hover={hover} seat={seat} />
+          )}
+        </div>
       </div>
-      {navigating || panel === 'finder' ? null : sector && inventory ? (
-        <Selection
-          inventory={inventory}
-          view={view}
-          update={setView}
-          select={select}
-          review={() => {
-            if (seat?.available) setModal('review')
-          }}
-        />
-      ) : (
-        <Sectors choose={choose} hover={hover} seat={seat} />
-      )}
       {modal && (
         <Modal
           seat={seat}

@@ -20,7 +20,7 @@ El [video comercial «El estadio, desde una nueva perspectiva»](https://zorros-
 
 ## Encuentra tu asiento
 
-Busca por tribuna, fila y número, o usa el código de una localidad como `P-2-1`. También se pueden escribir los nombres históricos de las tribunas. El buscador consulta las 12.102 localidades simuladas y utiliza sus coordenadas para centrar y resaltar la butaca. Desde la ficha puedes ver el campo desde esa posición, consultar su exposición solar o abrir el recorrido. La navegación conserva la localidad seleccionada.
+Abre el plano para elegir una tribuna y explorar los bloques de una fila. También puedes buscar por tribuna, fila y número o introducir un código como `P-2-1`. También se pueden escribir los nombres históricos de las tribunas. El buscador consulta las 12.102 localidades simuladas y utiliza sus coordenadas para centrar y resaltar la butaca. Desde la ficha puedes ver el campo desde esa posición, consultar su exposición solar o abrir el recorrido. La navegación conserva la localidad seleccionada. Al visitar una segunda perspectiva, el comparador alterna entre ambas y muestra su altura estimada sobre el campo.
 
 ### Iluminación de Calama
 

@@ -48,6 +48,9 @@ async function run() {
       const response = await page.goto(url)
       assert.equal(response.status(), 200)
       console.log('Verifying ' + viewport.width + 'x' + viewport.height)
+      await page.getByRole('heading', { level: 1, name: 'Zorros del Desierto' }).waitFor()
+      await page.locator('.calama-hero-image').evaluate((image) => image.decode())
+      await page.getByRole('link', { name: 'Explorar estadio', exact: true }).click()
       const canvas = page.locator('canvas')
       const marker = page.locator('[data-sector="pacifico"]')
       await marker.waitFor({ state: 'visible', timeout: 30000 })
@@ -196,7 +199,7 @@ async function run() {
       assert.ok(await finder.locator('datalist').last().locator('option').count())
       await code.fill('Pacífico fila 02 asiento 001')
       await action(locate)
-      await finder.getByText(/P-2-1/).waitFor()
+      await finder.locator('.finder-summary').getByText(/P-2-1/).waitFor()
       await page.getByText('Ubicación de tu asiento', { exact: true }).waitFor()
       if (!mobile) await page.screenshot({ path: path.join(results, 'zorros-butaca-localizada.png') })
       const located = await screenshot(canvas)
@@ -233,7 +236,7 @@ async function run() {
       await clock.fill('14:00')
 
       await action(button('Encuentra tu asiento'))
-      await finder.getByText(/P-2-1/).waitFor()
+      await finder.locator('.finder-summary').getByText(/P-2-1/).waitFor()
       await action(finder.getByRole('button', { name: 'Cómo llegar a mi asiento' }))
       await page.locator('.navigation-results').waitFor()
       const entrance = page.getByLabel('Punto de partida')
@@ -259,6 +262,20 @@ async function run() {
         .locator('.details')
         .getByText(/Fila 2 · Asiento 1/)
         .waitFor()
+      await action(button('Encuentra tu asiento'))
+      await action(finder.getByRole('button', { name: 'Galería Norte en el plano' }))
+      assert.equal(await finder.getByRole('button', { name: 'Galería Norte en el plano' }).getAttribute('aria-pressed'), 'true')
+      await finder.getByLabel('Fila', { exact: true }).fill('3')
+      const row = finder.getByRole('group', { name: 'Localidades del bloque' })
+      await action(row.getByRole('button', { name: 'Ubicar asiento 1', exact: true }))
+      await finder.locator('.finder-summary').getByText(/N-3-1/).waitFor()
+      await action(finder.getByRole('button', { name: 'Ver desde mi asiento' }))
+      const compare = finder.getByRole('region', { name: 'Comparar perspectivas' })
+      const north = await screenshot(canvas)
+      await action(compare.getByRole('button', { name: 'Ver perspectiva P-2-1', exact: true }))
+      await finder.locator('.finder-summary').getByText(/P-2-1/).waitFor()
+      assert.notEqual(await screenshot(canvas), north, 'La comparación debe mover la cámara')
+      if (!mobile) await page.screenshot({ path: path.join(results, 'zorros-comparacion.png') })
       for (const expected of [/\/marca\.svg$/, /\.js$/, /\.css$/, /\.woff2$/]) {
         assert.ok(
           [...assets].some((asset) => expected.test(asset)),
@@ -272,7 +289,7 @@ async function run() {
           touch: mobile,
           readyMs,
           checks:
-            'WebGL, resources, camera, four sectors, seat search and perspective, lighting, routes, confirmation and console',
+            'WebGL, resources, camera, four sectors, seat search, interactive plan, comparison, lighting, routes, confirmation and console',
           assets: [...assets],
         }),
       )
@@ -282,7 +299,7 @@ async function run() {
     try {
       assert.equal((await tablet.goto(url)).status(), 200)
       await tablet.locator('.loading').waitFor({ state: 'hidden' })
-      await tablet.getByRole('button', { name: 'Encuentra tu asiento', exact: true }).tap()
+      await tablet.getByRole('link', { name: 'Abrir plano de asientos', exact: true }).tap()
       const panel = tablet.getByRole('complementary', { name: 'Encuentra tu asiento' })
       await panel.getByRole('combobox', { name: 'Sector', exact: true }).selectOption('andes')
       await panel.getByLabel('Fila', { exact: true }).fill('3')

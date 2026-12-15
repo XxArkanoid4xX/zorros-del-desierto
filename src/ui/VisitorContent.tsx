@@ -25,7 +25,7 @@ const steps = [
     alt: 'Tribuna Pacífico seleccionada con sus filas y butacas en 3D',
     instruction: (
       <>
-        Elige <strong>Pacífico, Andes, Norte o Sur</strong> en el modelo o en las tarjetas. Usa los
+        Elige <strong>Pacífico, Andes, Norte o Sur</strong> en el plano, el modelo o las tarjetas. Usa los
         controles de bloque y fila para explorar sus butacas.
       </>
     ),
@@ -39,7 +39,7 @@ const steps = [
       <>
         Abre <strong>Encuentra tu asiento</strong> e ingresa sector, fila y número, o un código como
         P-2-1. Pulsa <strong>Localizar asiento</strong> y luego <strong>Ver desde mi asiento</strong>{' '}
-        para observar la cancha.
+        para observar la cancha. Al visitar una segunda localidad, puedes alternar entre ambas vistas.
       </>
     ),
   },

@@ -1,0 +1,373 @@
+body {
+  margin: 0;
+  background: #191512;
+}
+
+.calama-shell {
+  width: min(1512px, calc(100% - clamp(22px, 6vw, 96px)));
+  margin-inline: auto;
+}
+
+.calama-header {
+  display: block;
+  height: auto;
+  padding: 0;
+  background: #1c1714;
+  border-color: #443328;
+}
+
+.calama-nav {
+  min-height: 65px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calama-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  color: #fff3e8;
+  text-decoration: none;
+  font: 700 24px/1 'Barlow Condensed', sans-serif;
+}
+
+.calama-brand b, .calama-location, .calama-intro h1 span { color: var(--accent); }
+
+.calama-nav .visitor-links {
+  position: static;
+  height: auto;
+  padding: 0;
+  gap: clamp(10px, 2vw, 24px);
+  background: transparent;
+  border: 0;
+}
+
+.calama-nav .visitor-links::before { display: none; }
+
+.calama-skip {
+  position: fixed;
+  z-index: 10;
+  top: 10px;
+  left: 10px;
+  background: #fff3e8;
+  color: #241811;
+  padding: 12px;
+  transform: translateY(calc(-100% - 12px));
+}
+
+.calama-skip:focus { transform: none; }
+.calama-header a:focus-visible, .calama-actions a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.calama-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  margin-block: 21px 24px;
+  min-height: 340px;
+  border: 1px solid #4b382d;
+  border-radius: 18px;
+  background: #251c17;
+}
+
+.calama-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #251b16 7%, #251b16 27%, #251b16ef 39%, #251b1680 54%, transparent 74%);
+  z-index: -1;
+}
+
+.calama-hero-image {
+  position: absolute;
+  width: 71%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 56%;
+  right: 0;
+  top: 0;
+  z-index: -2;
+}
+
+.calama-intro {
+  padding: clamp(24px, 4vw, 53px);
+  width: min(540px, 55%);
+  align-self: center;
+}
+
+.calama-location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  font-size: 12px;
+  font-weight: 670;
+}
+
+.calama-intro h1 {
+  display: block;
+  font: 700 clamp(49px, 6vw, 96px)/.84 'Barlow Condensed', sans-serif;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+
+.calama-intro > p:not(.calama-location) {
+  max-width: 35ch;
+  margin: 17px 0;
+  color: #e9cdbb;
+  font-size: clamp(13px, 1.4vw, 15px);
+  line-height: 1.5;
+}
+
+.calama-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.calama-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  min-height: 42px;
+  font-size: 12px;
+  font-weight: 630;
+  text-decoration: none;
+  border: 1px solid #82573d;
+  border-radius: 8px;
+  color: #fff3e8;
+  background: #32231ce5;
+}
+
+.calama-actions a:hover { border-color: var(--accent); }
+.calama-actions .primary { background: #ff9d61; color: #24140e; border-color: transparent; }
+
+.stadium-experience {
+  height: min(920px, calc(100dvh - 1px));
+  min-height: min(620px, 100dvh);
+  border: 1px solid #50392c;
+  border-radius: 16px;
+  --pad: clamp(11px, 1.65vw, 26px);
+}
+
+.stadium-experience:fullscreen, .stadium-experience.immersive {
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+.stadium-experience:not(.immersive):not(:fullscreen) { padding-bottom: 0; }
+.stadium-experience > header {
+  height: 59px;
+  padding-inline: var(--pad);
+  background: #241a15;
+}
+
+.stadium-experience > header h2 {
+  margin: 0;
+  font: 700 clamp(24px, 2.6vw, 36px)/1 'Barlow Condensed', sans-serif;
+}
+
+.stadium-experience .full { margin-left: 15px; }
+.experience-tools { background: #2b1e17; }
+.experience-tools .finder-tool { color: #ffe0ce; }
+
+.experience-workspace, .experience-workspace.with-panel {
+  display: grid;
+  grid-template-columns: clamp(250px, 25%, 355px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'panel viewport';
+}
+
+.experience-workspace .stage { grid-area: viewport; min-height: 0; }
+.workspace-side {
+  grid-area: panel;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: #281d17;
+  border-right: 1px solid #594032;
+}
+
+.workspace-side .experience-panel {
+  max-height: none;
+  padding: clamp(14px, 1.5vw, 23px);
+  border: 0;
+  background: #281d17;
+  overflow: visible;
+}
+.workspace-side .experience-panel h2 { font: 700 27px/1 'Barlow Condensed', sans-serif; }
+.workspace-side .dock {
+  width: 100%;
+  margin: 0;
+  padding: var(--pad);
+  border: 0;
+  background: transparent;
+}
+.workspace-side .experience-panel + .dock { border-top: 1px solid #50392c; }
+.workspace-side .overview .instruction {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 15px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.workspace-side .overview .instruction::before, .workspace-side .overview .instruction::after { display: none; }
+.workspace-side .overview .cards { grid-template-columns: 1fr; }
+.workspace-side .overview .cards .sectorCard {
+  border: 1px solid #624736;
+  border-left: 2px solid var(--sector);
+  min-height: 63px;
+  padding-inline: 9px;
+  gap: 8px;
+}
+.workspace-side .overview .sectorCard svg:first-child { width: 38px; }
+.workspace-side .pickhead { flex-wrap: wrap; }
+.workspace-side .pickhead strong { flex: 0 0 100%; }
+.workspace-side .blockPrice { margin-left: 0; }
+.workspace-side .numbers { flex-wrap: wrap; gap: 5px; }
+.workspace-side .numbers button { flex: 0 0 33px; min-height: 34px; }
+.workspace-side .details { display: grid; gap: 16px; }
+.workspace-side .seatInfo { flex-wrap: wrap; gap: 8px; }
+.workspace-side .seatInfo > div:first-child { flex: 0 0 100%; }
+.workspace-side .price { margin: 0; text-align: left; }
+.workspace-side .buttons { flex-wrap: wrap; }
+.workspace-side .buttons button { flex: 1 0 auto; }
+.workspace-side .legend { flex-wrap: wrap; gap: 8px 11px; }
+
+.calama-plan {
+  display: grid;
+  grid-template: auto 82px auto / 1fr 62px 1fr;
+  gap: 5px 7px;
+  align-items: center;
+  justify-items: center;
+  min-height: 158px;
+  border: 1px solid #6a4b39;
+  border-radius: 9px;
+  background: #201813;
+  margin: 0 0 12px;
+  padding: 7px;
+}
+.calama-field {
+  grid-area: 2 / 2;
+  width: 55px;
+  height: 83px;
+  fill: #323a2b;
+  stroke: #a7a48a;
+  stroke-width: .8;
+}
+.calama-field path, .calama-field circle { fill: none; }
+.plan-stand {
+  min-height: 29px;
+  min-width: min(100%, 64px);
+  padding: 3px 6px;
+  border: 1px solid #80614d;
+  background: #3a2a20;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1;
+}
+.plan-stand.norte { grid-area: 1 / 2; }
+.plan-stand.sur { grid-area: 3 / 2; }
+.plan-stand.pacifico { grid-area: 2 / 1; justify-self: end; }
+.plan-stand.andes { grid-area: 2 / 3; justify-self: start; }
+.plan-stand[aria-pressed='true'], .calama-seat-numbers button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #2c190f;
+}
+.calama-seat-row { margin-top: 12px; }
+.calama-seat-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.calama-seat-numbers button {
+  min-height: 32px;
+  border: 1px solid #88563c;
+  background: #513126;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.calama-seat-numbers button[data-available='false']:not([aria-pressed='true']) {
+  color: #ccbcae;
+  background: #322a25;
+  border-color: #584539;
+}
+.calama-compare h3 { margin: 0 0 7px; font-size: 12px; }
+.calama-compare > div { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.calama-compare button {
+  display: grid;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid #78513b;
+  border-radius: 6px;
+  text-align: left;
+  justify-content: start;
+  background: #392720;
+  min-width: 0;
+}
+.calama-compare button[aria-pressed='true'] { background: #523124; border-color: var(--accent); }
+.calama-compare strong { font-size: 11px; }
+.calama-compare span { color: #d7bdab; font-size: 10px; }
+
+@media (max-width: 820px) {
+  .calama-shell { width: calc(100% - 24px); }
+  .calama-intro { width: min(66%, 460px); }
+  .calama-hero { min-height: 292px; }
+  .experience-workspace, .experience-workspace.with-panel {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    grid-template-areas: 'viewport' 'panel';
+  }
+  .workspace-side {
+    max-height: min(38dvh, 340px);
+    border-right: 0;
+    border-top: 1px solid #594032;
+  }
+  .experience-workspace.with-panel .stage { min-height: 0; }
+  .workspace-side .experience-panel[aria-label='Encuentra tu asiento'] { max-height: none; }
+  .workspace-side .overview .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-side .overview .instruction { display: flex; justify-content: space-between; margin-bottom: 9px; }
+  .workspace-side .overview .cards .sectorCard { min-height: 49px; }
+  .workspace-side .overview .cards .sectorCard svg:first-child { display: none; }
+  .workspace-side .dock { padding: 9px 12px; }
+  .workspace-side .details { gap: 8px; }
+  .workspace-side .seatInfo > div:first-child { flex: 1 0 56%; }
+  .workspace-side .calama-compare button { min-height: 40px; }
+  .workspace-side .calama-compare + .buttons { margin-top: 0; }
+}
+
+@media (max-width: 540px) {
+  .calama-nav { min-height: 56px; gap: 5px; }
+  .calama-brand { font-size: 19px; gap: 4px; }
+  .calama-brand img { width: 31px; height: 31px; }
+  .calama-nav .visitor-links a { font-size: 11px; }
+  .calama-hero { min-height: 0; margin-block: 13px 15px; }
+  .calama-hero::after { background: linear-gradient(90deg, #251b16 18%, #251b16df 49%, #251b1640 100%); }
+  .calama-hero-image { width: 100%; object-position: 66% 52%; }
+  .calama-intro { width: 100%; padding: 21px 17px; }
+  .calama-intro h1 { font-size: clamp(43px, 12vw, 64px); }
+  .calama-intro > p:not(.calama-location) { max-width: 28ch; }
+  .calama-actions a { padding-inline: 9px; font-size: 11px; }
+  .stadium-experience { border-radius: 11px; }
+  .stadium-experience > header { height: 49px; }
+  .stadium-experience .help span { display: none; }
+  .stadium-experience .help, .stadium-experience .full { min-width: 38px; min-height: 38px; margin-left: 7px; }
+  .stadium-experience .help { margin-left: auto; }
+}
+
+@media (max-width: 820px) and (orientation: landscape) and (max-height: 500px) {
+  .experience-workspace, .experience-workspace.with-panel {
+    grid-template: minmax(0, 1fr) / minmax(190px, 37%) minmax(0, 1fr);
+    grid-template-areas: 'panel viewport';
+  }
+  .workspace-side { max-height: none; }
+  .workspace-side .overview .cards { grid-template-columns: 1fr; }
+}
