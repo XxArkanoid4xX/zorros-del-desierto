@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { field } from './field'
 import { site } from './site'
+import { urbanEdges } from './urbanEdges'
 import { shell } from './shell'
 import { stand } from './stands'
 import { scoreboard } from './scoreboard'
@@ -15,7 +16,8 @@ export function buildStadium(scene: T.Scene, inventory: Inventory) {
   const circulation = buildCirculation()
   const lights = stadiumLighting(scene)
   const chair = chairGeometry()
-  scene.add(site(), group, field(), display.group, circulation)
+  const neighborhood = urbanEdges()
+  scene.add(site(), group, field(), display.group, circulation, neighborhood.group)
 
   const stands = sectorIds.map((id) => {
     const standGroup = stand(id)
@@ -26,6 +28,7 @@ export function buildStadium(scene: T.Scene, inventory: Inventory) {
   const occluders = [
     ...structure,
     display.support,
+    neighborhood.buildings,
     ...bays.map(({ part }) => part),
     ...stands.flatMap(({ standGroup }) =>
       standGroup.children.filter((obj) => obj instanceof T.Mesh && obj.castShadow),

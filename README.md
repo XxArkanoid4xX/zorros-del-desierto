@@ -90,4 +90,6 @@ Con la misma URL, `npm run test:presentation` comprueba la navegación a la guí
 
 ## Límites
 
+El entorno representa los tramos próximos de Avenida Matta y Bilbao basados en sus ejes de OpenStreetMap. Las fachadas y sus cotas son aproximaciones y los accesos interactivos conservan sus indicaciones referenciales. [Trazado de Matta](https://www.openstreetmap.org/way/111301708) · [Trazado de Bilbao](https://www.openstreetmap.org/way/507660429).
+
 Las butacas, la disponibilidad, los precios en pesos chilenos y la confirmación son simulados. La numeración y la arquitectura están pendientes de validación oficial. La vista aproxima la línea de visión. Las ubicaciones reservadas, el coste y la configuración de apertura dependerían de cada evento y de un proveedor real. El visor requiere WebGL 2.

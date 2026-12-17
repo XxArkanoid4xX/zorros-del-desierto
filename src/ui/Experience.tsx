@@ -233,6 +233,7 @@ export function LightPanel({
                   <span>{exposureNames[exposure?.state ?? 'unknown']}</span>
                   {exposure && <strong>{exposure.index}% luz directa</strong>}
                 </div>
+                {enabled && exposure?.incidence && <p>Con la vista hacia la cancha · {exposure.incidence}</p>}
                 <small>
                   {!enabled
                     ? 'Activa la luz solar para estimar la exposición.'
