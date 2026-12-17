@@ -24,9 +24,10 @@ export function stadiumLighting(scene: Scene) {
   const ambient = new HemisphereLight(0xffefd9, 0x998783, 1.55)
   const wash = new HemisphereLight(0xdbe9ff, 0x4a465e, 0)
   const lamps = fixtureGroups.map(({ sector, head }, i) => {
-    const light = new SpotLight(0xf1f4ff, 0, 112, 0.61, 0.66, 1.35)
+    const light = new SpotLight(0xf1f4ff, 0, 125, 0.68, 0.85, 1.34)
     light.position.set(...head)
-    light.target.position.set(sectors[sector].sign * 3.5, 0, head[2] * 0.95)
+    const end = i % 4 === 0 || i % 4 === 3
+    light.target.position.set(sectors[sector].sign * (end ? -9.5 : 4.5), 0, head[2] * (end ? 1.04 : .88))
     light.castShadow = i === 1 || i === 6
     light.shadow.mapSize.setScalar(lowResolution ? 512 : 1024)
     light.shadow.camera.near = 4
@@ -52,10 +53,10 @@ export function stadiumLighting(scene: Scene) {
     sun.intensity = enabled ? 2.6 * reading.direct : 2.36
     sun.shadow.needsUpdate = sun.visible
     ambient.intensity = enabled ? 0.15 + daylight * 1.4 : 1.55
-    wash.intensity = power * 0.93
+    wash.intensity = power * 1.12
     for (const lamp of lamps) {
       lamp.visible = power > 0.005
-      lamp.intensity = power * 228
+      lamp.intensity = power * (lamp.castShadow ? 274 : 236)
       if (lamp.visible && lastPower <= 0.005) lamp.shadow.needsUpdate = true
     }
     lastPower = power

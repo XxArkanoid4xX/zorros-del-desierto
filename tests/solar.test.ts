@@ -10,7 +10,7 @@ import {
   stadiumCoordinates,
   stadiumInstant,
 } from '../src/solar/position.ts'
-import { seatExposure } from '../src/solar/exposure.ts'
+import { incidenceFromSeat, seatExposure } from '../src/solar/exposure.ts'
 import { makeInventory } from '../src/data/inventory.ts'
 import { eye } from '../src/model/layout.ts'
 
@@ -92,4 +92,14 @@ test('los rayos distinguen sol, sombra y exposición parcial en posiciones indiv
   assert.equal(seatExposure(first, { ...sun, altitude: -12 }, [cover]).lowSun, true)
   cover.geometry.dispose()
   cover.material.dispose()
+})
+
+test('la incidencia al mirar hacia el campo se refleja entre las galerías', () => {
+  const inventory = makeInventory()
+  const north = inventory.norte[0][0]
+  const south = inventory.sur[0][0]
+  const reading = { ...calculateSun({ date: '2026-06-21', minute: 810 }), direction: [1, 0, 0] as [number, number, number] }
+  assert.equal(incidenceFromSeat(north, reading), 'Por la izquierda')
+  assert.equal(incidenceFromSeat(south, reading), 'Por la derecha')
+  assert.equal(incidenceFromSeat(south, { ...reading, altitude: 84 }), 'Sobre la cabeza')
 })
